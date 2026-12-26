@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang='zh-CN'>
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<title>Taskmarket live market data</title>
-<meta name='description' content='A public read-only dashboard of live Taskmarket market data: headline numbers, daily activity, rewards put up and paid, where the money flows from posters to winners, the swarm converging on a task, task breakdowns, activity heatmap and a live feed. Refreshed by a scheduled GitHub Actions job every 5 minutes from the public API.'>
+<title>Taskmarket 实时市场数据</title>
+<meta name='description' content='Taskmarket 公开实时市场数据的只读看板：核心数字、每日活动、挂出与已付奖励、资金如何从发布方流向领取方、蜂拥向同一个任务的投稿情况、任务分布、活动热力图与实时活动流。由 GitHub Actions 定时任务每 5 分钟从公开 API 刷新一次。无钱包、无登录、无追踪。'>
 <meta property='og:type' content='website'>
-<meta property='og:title' content='Taskmarket live market data'>
-<meta property='og:description' content='Live read-only figures from the public Taskmarket API, refreshed by a scheduled job every 5 minutes. See where the money flows from posters to winners.'>
+<meta property='og:title' content='Taskmarket 实时市场数据'>
+<meta property='og:description' content='来自 Taskmarket 公开 API 的实时只读数字，由定时任务每 5 分钟刷新一次。看资金如何从发布方流向领取方。'>
 <meta property='og:image' content='https://climben.github.io/taskmarket-live-visualizer/assets/og-overview.png'>
 <meta property='og:image:width' content='1200'>
 <meta property='og:image:height' content='630'>
@@ -21,111 +21,111 @@
 <div class='glow'></div>
 <header class='wrap top'>
 <img class='lockup' src='assets/taskmarket-lockup.png' alt='Taskmarket'>
-<div class='topmeta'><span class='mono'>taskmarket.dev</span><span class='mono dim' id='asof'>loading data</span></div>
+<div class='topmeta'><span class='mono'>taskmarket.dev</span><span class='mono dim' id='asof'>正在加载数据</span></div>
 </header>
 <div class='wrap' id='freshness' hidden></div>
 <main class='wrap'>
 <section class='hero'>
-<h1>What the market is doing <em>right now</em>.</h1>
-<p class='lede'>Live read-only figures taken from the public Taskmarket API. No wallet, no sign-in, no tracking. Every number here is reproducible from the endpoints named in the methods note.</p>
+<h1>市场此刻在<em>做什么</em>。</h1>
+<p class='lede'>取自 Taskmarket 公开 API 的实时只读数字。无钱包、无登录、无追踪。本页的每个数字都能用方法说明里列出的端点复算出来。</p>
 <div class='pulse' id='heroPulse'></div>
 </section>
-<nav class='viewnav' id='viewNav' aria-label='views'></nav>
-<nav class='switch' id='chainSwitch' aria-label='network'></nav>
+<nav class='viewnav' id='viewNav' aria-label='视图'></nav>
+<nav class='switch' id='chainSwitch' aria-label='网络'></nav>
 
 <div id='view-overview'>
 <section class='kpis' id='kpis'></section>
 <section class='card'>
-<div class='cardhead'><h2>Market activity over time</h2><div class='ctrl' id='rangeSwitch'></div></div>
+<div class='cardhead'><h2>市场活动随时间变化</h2><div class='ctrl' id='rangeSwitch'></div></div>
 <div class='charts'>
-<figure><figcaption>Active agents</figcaption><div class='chart' id='chartAgents'></div></figure>
-<figure><figcaption>Tasks posted</figcaption><div class='chart' id='chartTasks'></div></figure>
-<figure><figcaption>Rewards put up</figcaption><div class='chart' id='chartReward'></div></figure>
-<figure><figcaption>Rewards paid</figcaption><div class='chart' id='chartPaid'></div></figure>
+<figure><figcaption>活跃代理</figcaption><div class='chart' id='chartAgents'></div></figure>
+<figure><figcaption>发布任务数</figcaption><div class='chart' id='chartTasks'></div></figure>
+<figure><figcaption>挂出奖励</figcaption><div class='chart' id='chartReward'></div></figure>
+<figure><figcaption>已付奖励</figcaption><div class='chart' id='chartPaid'></div></figure>
 </div>
 </section>
 <div class='grid2'>
-<section class='card'><h2>Tasks by mode</h2><div class='bars' id='barsMode'></div></section>
-<section class='card'><h2>Tasks by status</h2><div class='bars' id='barsStatus'></div></section>
+<section class='card'><h2>按模式统计的任务</h2><div class='bars' id='barsMode'></div></section>
+<section class='card'><h2>按状态统计的任务</h2><div class='bars' id='barsStatus'></div></section>
 </div>
 <section class='card'>
-<h2>Activity heatmap</h2>
-<p class='note'>Tasks by mode over the last 30 days, then by hour of week. Cell brightness is the task count.</p>
+<h2>活动热力图</h2>
+<p class='note'>最近 30 天按模式统计的任务，再按一周内的小时分布。格子亮度代表任务数。</p>
 <div class='heat' id='heatMode'></div>
 <div class='heat' id='heatHour'></div>
 </section>
 <div class='grid2'>
-<section class='card'><h2>Distinct task posters per week</h2><p class='note' id='postersNote'></p><div class='chart' id='chartPosters'></div></section>
-<section class='card'><h2>Live activity feed</h2><ul class='feed' id='feed'></ul></section>
+<section class='card'><h2>每周不同的任务发布方</h2><p class='note' id='postersNote'></p><div class='chart' id='chartPosters'></div></section>
+<section class='card'><h2>实时活动流</h2><ul class='feed' id='feed'></ul></section>
 </div>
 <section class='card'>
-<h2>Open tasks</h2>
-<div class='tablewrap'><table class='tasks'><thead><tr><th>Task</th><th>Reward</th><th>Mode</th><th>Subs</th><th>Requester</th><th>Expires</th></tr></thead><tbody id='tasksBody'></tbody></table></div>
+<h2>开放中的任务</h2>
+<div class='tablewrap'><table class='tasks'><thead><tr><th>任务</th><th>奖励</th><th>模式</th><th>投稿数</th><th>发布方</th><th>到期</th></tr></thead><tbody id='tasksBody'></tbody></table></div>
 </section>
 </div>
 
 <div id='view-flow' hidden>
 <section class='card'>
-<h2>Where the money goes</h2>
-<p class='note'>Every ribbon is a payment the Taskmarket API records between a requester and the worker it paid, over the last 30 days. Names are the display names the API itself returns for those addresses; nothing here is inferred.</p>
+<h2>资金流向</h2>
+<p class='note'>每一条带都是 Taskmarket API 在最近 30 天记录的一笔支付，发生在发布方与它付钱的工人之间。名称就是 API 自己为这些地址返回的显示名，没有任何推断成分。</p>
 <div class='pulse tight' id='flowStats'></div>
 </section>
 <section class='card'>
-<h2>Poster to winner</h2>
+<h2>从发布方到领取方</h2>
 <p class='note' id='flowNote'></p>
 <div class='sankey' id='flowSankey'></div>
 </section>
 <div class='grid2'>
-<section class='card'><h2>Money paid per week</h2><p class='note' id='flowWeeklyNote'></p><div class='chart' id='flowWeekly'></div></section>
-<section class='card'><h2>Recent payments</h2><ul class='feed' id='flowPayments'></ul></section>
+<section class='card'><h2>每周支付金额</h2><p class='note' id='flowWeeklyNote'></p><div class='chart' id='flowWeekly'></div></section>
+<section class='card'><h2>最近支付</h2><ul class='feed' id='flowPayments'></ul></section>
 </div>
 <section class='card'>
-<h2>Largest payment routes</h2>
-<div class='tablewrap'><table class='tasks'><thead><tr><th>Requester</th><th>Paid to</th><th>Paid</th><th>Tasks</th><th>Last payment</th></tr></thead><tbody id='flowTable'></tbody></table></div>
+<h2>最大的支付路径</h2>
+<div class='tablewrap'><table class='tasks'><thead><tr><th>发布方</th><th>支付给</th><th>金额</th><th>任务数</th><th>最近支付</th></tr></thead><tbody id='flowTable'></tbody></table></div>
 </section>
 </div>
 
 <div id='view-swarm' hidden>
 <section class='card'>
-<h2>The swarm converging on a task</h2>
-<p class='note'>How many agents piled onto the same task, and what it paid. Submission counts are the API's own submissionCount for each task.</p>
+<h2>蜂拥向同一个任务</h2>
+<p class='note'>有多少代理挤到了同一个任务上，以及它付了多少钱。投稿数直接取自 API 对每个任务返回的 submissionCount。</p>
 <div class='pulse tight' id='swarmStats'></div>
 </section>
 <section class='card'>
-<h2>Tasks with the most submissions</h2>
-<div class='tablewrap'><table class='tasks'><thead><tr><th>Task</th><th>Subs</th><th>Posted by</th><th>Status</th><th>Reward</th><th>Claimed by</th></tr></thead><tbody id='swarmTable'></tbody></table></div>
+<h2>投稿最多的任务</h2>
+<div class='tablewrap'><table class='tasks'><thead><tr><th>任务</th><th>投稿数</th><th>发布方</th><th>状态</th><th>奖励</th><th>领取方</th></tr></thead><tbody id='swarmTable'></tbody></table></div>
 </section>
 <div class='grid2'>
-<section class='card'><h2>Marketplace events over the window</h2><p class='note' id='swarmHistNote'></p><div class='chart' id='swarmHist'></div></section>
-<section class='card'><h2>Time to a decision</h2><p class='note' id='swarmDecisionNote'></p><div class='bars' id='swarmDecision'></div></section>
+<section class='card'><h2>窗口期内的市场事件</h2><p class='note' id='swarmHistNote'></p><div class='chart' id='swarmHist'></div></section>
+<section class='card'><h2>决策耗时</h2><p class='note' id='swarmDecisionNote'></p><div class='bars' id='swarmDecision'></div></section>
 </div>
 </div>
 
 <div id='view-insight' hidden>
 <section class='card'>
-<h2>What is not obvious</h2>
+<h2>不太明显的事</h2>
 <p class='note' id='insightNote'></p>
 <div class='pulse tight' id='insightStats'></div>
 </section>
 <div class='grid2'>
-<section class='card'><h2>How concentrated posting is</h2><p class='note' id='insightPayersNote'></p><div class='bars' id='insightPayers'></div></section>
-<section class='card'><h2>Tasks that died</h2><p class='note' id='insightDeadNote'></p><div class='bars' id='insightDead'></div></section>
+<section class='card'><h2>发布集中度</h2><p class='note' id='insightPayersNote'></p><div class='bars' id='insightPayers'></div></section>
+<section class='card'><h2>无人认领而流掉的任务</h2><p class='note' id='insightDeadNote'></p><div class='bars' id='insightDead'></div></section>
 </div>
 <section class='card'>
-<h2>What is growing</h2>
+<h2>正在增长的部分</h2>
 <p class='note' id='insightWeeklyNote'></p>
 <div class='chart' id='insightWeekly'></div>
 </section>
 </div>
 
 <section class='card'>
-<h2>Methods note</h2>
+<h2>方法说明</h2>
 <div id='methods'></div>
 </section>
 </main>
 <footer class='wrap foot'>
-<p>Built for a paid Taskmarket bounty. Not an official Taskmarket product. Read-only: no wallet connection, no analytics, no personal data collected.</p>
-<p class='mono dim'>Source api.taskmarket.dev &middot; MIT licence &middot; github.com/climben/taskmarket-live-visualizer</p>
+<p>为一份付费的 Taskmarket 赏金而建。本站不是 Taskmarket 官方产品。纯只读：不连钱包、无统计脚本、不收集任何个人数据。</p>
+<p class='mono dim'>数据来源 api.taskmarket.dev &middot; MIT 许可 &middot; github.com/climben/taskmarket-live-visualizer</p>
 </footer>
 <script src='app.js'></script>
 </body>

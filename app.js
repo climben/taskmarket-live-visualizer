@@ -4,10 +4,10 @@ var CHAIN = 'tempo';
 var RANGE = '30d';
 var BUCKET = 'day';
 var VIEW = 'overview';
-var VIEWS = [['overview', 'Overview', 'index.html'],
-             ['flow', 'Where the money goes', 'flow.html'],
-             ['swarm', 'The swarm', 'swarm.html'],
-             ['insight', 'What is not obvious', 'insight.html']];
+var VIEWS = [['overview', '市场总览', 'index.html'],
+             ['flow', '资金流向', 'flow.html'],
+             ['swarm', '蜂群', 'swarm.html'],
+             ['insight', '不太明显的事', 'insight.html']];
 
 /* Freshness. The API sends no CORS header, so the browser never calls it:
    the page reads a published data.json. Say how old that file is, call a
@@ -51,7 +51,7 @@ function series() { var s = chainData().series || {}; return s[RANGE + '_' + BUC
 function drawLine(host, pts, opt) {
   if (!opt) { opt = {}; }
   host.innerHTML = '';
-  if (!pts || !pts.length) { host.appendChild(el('p', 'note', 'No data for this range.')); return; }
+  if (!pts || !pts.length) { host.appendChild(el('p', 'note', '该区间暂无数据。')); return; }
   var W = 660, H = 230, pl = 58, pr = 12, pt = 16, pb = 28;
   var max = 0, min = 0, i;
   for (i = 0; i < pts.length; i++) {
@@ -92,7 +92,7 @@ function drawLine(host, pts, opt) {
 function drawBars(host, pts, opt) {
   if (!opt) { opt = {}; }
   host.innerHTML = '';
-  if (!pts || !pts.length) { host.appendChild(el('p', 'note', 'No data for this range.')); return; }
+  if (!pts || !pts.length) { host.appendChild(el('p', 'note', '该区间暂无数据。')); return; }
   var W = 660, H = 230, pl = 58, pr = 12, pt = 16, pb = 28;
   var max = 0, i;
   for (i = 0; i < pts.length; i++) { if (pts[i].y > max) { max = pts[i].y; } }
@@ -147,7 +147,7 @@ function drawHBars(host, rows) {
 
 function drawHeat(host, hm) {
   host.innerHTML = '';
-  if (!hm || !hm.rowKeys || !hm.cells || !hm.cells.length) { host.appendChild(el('p', 'note', 'No heatmap data.')); return; }
+  if (!hm || !hm.rowKeys || !hm.cells || !hm.cells.length) { host.appendChild(el('p', 'note', '无热力图数据。')); return; }
   var map = {}, i;
   for (i = 0; i < hm.cells.length; i++) { map[hm.cells[i].row + '|' + hm.cells[i].col] = hm.cells[i].count; }
   var max = hm.maxCount || 1;
@@ -162,7 +162,7 @@ function drawHeat(host, hm) {
       var qv = v / max;
       var cell = el('span', 'heatcell');
       if (qv > 0) { cell.style.opacity = (0.2 + 0.8 * qv).toFixed(2); cell.style.background = 'var(--cream)'; }
-      cell.title = rk + ' / ' + hm.colKeys[j] + ': ' + v + ' tasks';
+      cell.title = rk + ' / ' + hm.colKeys[j] + '：' + v + ' 个任务';
       strip.appendChild(cell);
     }
     row.appendChild(strip);
@@ -195,7 +195,7 @@ function renderRangeSwitch() {
       host.appendChild(b);
     })(ranges[i][0], ranges[i][1]);
   }
-  var buckets = [['day', 'daily'], ['week', 'weekly']];
+  var buckets = [['day', '按天'], ['week', '按周']];
   for (var j = 0; j < buckets.length; j++) {
     (function (key, label) {
       var b2 = el('button', 'tab' + (BUCKET === key ? ' on' : ''), label);
@@ -211,9 +211,9 @@ function renderKpis() {
   var completed = null;
   var sd = (ch.breakdowns && ch.breakdowns.status) || [];
   for (var i = 0; i < sd.length; i++) { if (sd[i].status === 'completed') { completed = sd[i].count; } }
-  var items = [['Open tasks', fmtInt(st.openTasks)], ['Active agents (7d)', fmtInt(st.activeAgents7d)],
-    ['Registered workers', fmtInt(st.registeredWorkers)], ['Paid workers', fmtInt(st.paidWorkers)],
-    ['Active wallets', fmtInt(st.activeWallets)], ['Completed tasks', fmtInt(completed)]];
+  var items = [['开放任务', fmtInt(st.openTasks)], ['活跃代理（7 天）', fmtInt(st.activeAgents7d)],
+    ['注册工人', fmtInt(st.registeredWorkers)], ['获得过支付的工人', fmtInt(st.paidWorkers)],
+    ['活跃钱包', fmtInt(st.activeWallets)], ['已完成任务', fmtInt(completed)]];
   var host = q('kpis');
   host.innerHTML = '';
   for (i = 0; i < items.length; i++) {
@@ -233,8 +233,8 @@ function renderCharts() {
   var wp = (chainData().weekly_posters || []).map(function (r) { return { label: String(r.week).replace('2026-', ''), y: r.posters }; });
   drawBars(q('chartPosters'), wp, null);
   var cn = chainData().task_counts || {};
-  q('postersNote').textContent = 'Distinct requester addresses per ISO week, computed from the open + expired task list (the only statuses the API exposes): ' +
-    (cn.open || 0) + ' open and ' + (cn.expired_seen || 0) + ' expired tasks returned by the API. data.json carries the minimal fields of every expired task, so this figure can be recomputed from the published file alone.';
+  q('postersNote').textContent = '每个 ISO 周内不同的发布方地址数，由 open + expired 任务列表计算得出（这是 API 仅有的两种状态）：API 返回 open 任务 ' +
+    (cn.open || 0) + ' 个、expired 任务 ' + (cn.expired_seen || 0) + ' 个。data.json 保留了每个过期任务的最小字段，因此这个数字仅凭已发布的文件就能复算。';
 }
 
 function renderBreakdowns() {
@@ -259,7 +259,7 @@ function renderFeed() {
     var it = items[i];
     var li = el('li', 'fitem');
     var head = el('div', 'fhead');
-    head.appendChild(el('span', 'ftype', it.type || 'event'));
+    head.appendChild(el('span', 'ftype', it.type || '事件'));
     head.appendChild(el('span', 'ftime', (it.timestamp || '').replace('T', ' ').slice(0, 19) + 'Z'));
     li.appendChild(head);
     li.appendChild(el('div', 'ftitle', it.taskTitle || it.taskId || ''));
@@ -299,22 +299,22 @@ function renderMethods() {
   host.innerHTML = '';
   var ul = el('ul', 'mlist');
   var lines = [
-    'GET /api/market/stats?chainId= - headline numbers: open tasks, registered and active workers, paid workers, active wallets.',
-    'GET /api/stats/breakdowns?chainId= - tasks by status, by mode and by actor type.',
-    'GET /api/stats/platform-time-series?chainId=&range=7d|30d|90d|all&bucket=day|week - daily active agents, tasks posted, rewards put up and rewards paid.',
-    'GET /api/stats/activity-heatmap?chainId=&range=30d&dimension=mode|hourOfWeek - activity heatmap.',
-    'GET /api/stats/activity-feed?chainId=&limit=40 - live activity feed.',
-    'GET /api/tasks?chainId=&status=open|expired&sort=newest&limit=100 - task list. Distinct task posters per week and the expired tasks with no claimant are computed from it.',
-    'GET /api/ecosystem/snapshot?chainId=&windowDays=30 - requester-worker graph: payment routes from poster to worker, lifetime totals, weekly settled amount.',
-    'GET /api/ecosystem/events?chainId=&type=task_created|task_submitted|task_accepted|task_paid&limit=200 - public event log, used for the recent payments list and for time to a decision.'
+    'GET /api/market/stats?chainId= - 头部数字：开放任务数、注册工人与活跃工人数、获得过支付的工人数、活跃钱包数。',
+    'GET /api/stats/breakdowns?chainId= - 按状态、按模式、按参与者类型统计的任务。',
+    'GET /api/stats/platform-time-series?chainId=&range=7d|30d|90d|all&bucket=day|week - 按天/按周的活跃代理数、发布任务数、挂出奖励与已付奖励。',
+    'GET /api/stats/activity-heatmap?chainId=&range=30d&dimension=mode|hourOfWeek - 活动热力图。',
+    'GET /api/stats/activity-feed?chainId=&limit=40 - 实时活动流。',
+    'GET /api/tasks?chainId=&status=open|expired&sort=newest&limit=100 - 任务列表。每周不同发布方数量与无人认领的过期任务都由它算出。',
+    'GET /api/ecosystem/snapshot?chainId=&windowDays=30 - 发布方-工人关系图：从发布方到工人的支付路径、历史累计金额、每周结算金额。',
+    'GET /api/ecosystem/events?chainId=&type=task_created|task_submitted|task_accepted|task_paid&limit=200 - 公开事件日志，用于最近支付列表与决策耗时。'
   ];
   for (var i = 0; i < lines.length; i++) { ul.appendChild(el('li', null, lines[i])); }
   host.appendChild(ul);
   var ch = chainData();
   var cn = ch.task_counts || {};
   var p = el('p', 'note');
-  p.textContent = 'Data as of ' + D.generated_at + '. The page is static and reads a cached data.json published by a GitHub Actions job that is scheduled to run every 5 minutes, so it never calls the API from a browser and no local machine has to be awake. The stamp is the moment that job fetched the data, and the age in the header is how long ago that was; past 45 minutes the page says the snapshot is stale instead of presenting it as live. Rewards are the platform atomic reward units divided by 1e6. The API reports registered workers, active agents and open tasks as market-wide values, so those three are the same on both chains; paid workers and active wallets differ per chain. Distinct posters per week come from ' +
-    ((cn.open || 0) + (cn.expired_seen || 0)) + ' tasks returned by the task list endpoint (' + (cn.open || 0) + ' open, ' + (cn.expired_seen || 0) + ' expired). Amounts are shown exactly as the API reports them, in dollars, so any figure can be compared with the API directly. Names are the display names the API itself returns for those addresses; nothing is inferred.';
+  p.textContent = '数据截至 ' + D.generated_at + '。页面是静态的，读取由 GitHub Actions 定时任务发布的 data.json 缓存（该任务每 5 分钟运行一次），因此浏览器从不直接调用 API，也不需要任何本地机器保持在线。页头的时间戳是那次任务抓取数据的时刻，旁边的年龄是距今多久；超过 45 分钟，页面会明确标注这份快照已过期，而不是当成实时数据展示。奖励金额是平台原子奖励单位除以 1e6。API 把注册工人、活跃代理和开放任务作为全市场口径上报，所以这三项在两条链上相同；获得过支付的工人数与活跃钱包数则按链区分。每周不同发布方数量由任务列表端点返回的 ' +
+    ((cn.open || 0) + (cn.expired_seen || 0)) + ' 个任务得出（open ' + (cn.open || 0) + ' 个，expired ' + (cn.expired_seen || 0) + ' 个）。金额完全按 API 上报的值、以美元显示，因此任何数字都能直接与 API 对照。名称就是 API 自己为这些地址返回的显示名，没有任何推断成分。';
   host.appendChild(p);
 }
 
@@ -327,14 +327,14 @@ function dataAgeMs() {
   return t === null ? null : (Date.now() - t);
 }
 function fmtAge(ms) {
-  if (ms === null) { return 'age unknown'; }
-  if (ms < 60000) { return 'just now'; }
+  if (ms === null) { return '数据年龄未知'; }
+  if (ms < 60000) { return '刚刚'; }
   var m = Math.floor(ms / 60000);
-  if (m < 60) { return m + ' min old'; }
+  if (m < 60) { return m + ' 分钟前'; }
   var h = Math.floor(m / 60), rm = m % 60;
-  if (h < 48) { return h + ' h' + (rm ? ' ' + rm + ' min' : '') + ' old'; }
+  if (h < 48) { return h + ' 小时' + (rm ? ' ' + rm + ' 分钟' : '') + '前'; }
   var d = Math.floor(h / 24), hd = h % 24;
-  return d + ' d' + (hd ? ' ' + hd + ' h' : '') + ' old';
+  return d + ' 天' + (hd ? ' ' + hd + ' 小时' : '') + '前';
 }
 function isStale() {
   var ms = dataAgeMs();
@@ -342,9 +342,9 @@ function isStale() {
 }
 function renderFreshness() {
   var asof = q('asof'), box = q('freshness');
-  var t = (D && D.generated_at) || 'unknown';
-  var via = (D && D.source === 'live endpoint') ? 'live endpoint \u00b7 ' : '';
-  if (asof) { asof.textContent = via + 'data as of ' + t + ' \u00b7 ' + fmtAge(dataAgeMs()); }
+  var t = (D && D.generated_at) || '未知';
+  var via = (D && D.source === 'live endpoint') ? '实时端点 \u00b7 ' : '';
+  if (asof) { asof.textContent = via + '数据截至 ' + t + ' \u00b7 ' + fmtAge(dataAgeMs()); }
   if (!box) { return; }
   if (!isStale()) {
     box.hidden = true;
@@ -355,8 +355,8 @@ function renderFreshness() {
   var ms = dataAgeMs();
   box.hidden = false;
   box.textContent = ms === null
-    ? 'Data age unknown: this snapshot carries no usable timestamp, so treat every figure below as unverified.'
-    : 'This snapshot is ' + fmtAge(ms) + ' \u2014 last published ' + t + '. Nothing newer has been published, so the figures below are the last published snapshot, not live.';
+    ? '数据年龄未知：这份快照没有可用的时间戳，请把下面的每个数字都当作未经验证。'
+    : '最后发布于 ' + t + '（' + fmtAge(ms) + '）。之后没有发布过更新的版本，因此下面的数字是最后一次发布的快照，不是实时数据。';
   document.body.setAttribute('data-stale', '1');
 }
 /* Fallback: when the published snapshot has aged past STALE_MIN, ask the
@@ -398,19 +398,19 @@ function renderAll() {
 
 /* ---------------- views, share links, hero ---------------- */
 var VIEW = 'overview';
-var VIEWS = [['overview', 'Overview', 'index.html'],
-             ['flow', 'Where the money goes', 'flow.html'],
-             ['swarm', 'The swarm', 'swarm.html'],
-             ['insight', 'What is not obvious', 'insight.html']];
+var VIEWS = [['overview', '市场总览', 'index.html'],
+             ['flow', '资金流向', 'flow.html'],
+             ['swarm', '蜂群', 'swarm.html'],
+             ['insight', '不太明显的事', 'insight.html']];
 
 function num(v) { return (v === null || v === undefined || v === '') ? '\u2014' : fmtInt(v); }
 function money(v) { return (v === null || v === undefined) ? '\u2014' : fmtUsd(v); }
-function whoLabel(name, addr) { return name ? name : (shortAddr(addr) + ' (address)'); }
+function whoLabel(name, addr) { return name ? name : (shortAddr(addr) + '（地址）'); }
 function fmtHours(h) {
   if (h === null || h === undefined) { return '\u2014'; }
-  if (h < 1) { return Math.round(h * 60) + ' min'; }
-  if (h < 48) { return h.toFixed(1) + ' h'; }
-  return (h / 24).toFixed(1) + ' d';
+  if (h < 1) { return Math.round(h * 60) + ' 分钟'; }
+  if (h < 48) { return h.toFixed(1) + ' 小时'; }
+  return (h / 24).toFixed(1) + ' 天';
 }
 
 function viewFromUrl() {
@@ -428,7 +428,7 @@ function shareUrl() {
 function copyShare() {
   var url = shareUrl();
   var btn = document.getElementById('shareBtn');
-  function done(ok) { if (btn) { btn.textContent = ok ? 'Link copied' : 'Copy: ' + url; } }
+  function done(ok) { if (btn) { btn.textContent = ok ? '链接已复制' : '复制：' + url; } }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
   } else {
@@ -448,7 +448,7 @@ function renderViewNav() {
       host.appendChild(b);
     })(VIEWS[i][0], VIEWS[i][1]);
   }
-  var sh = el('button', 'tab share', 'Copy link to this view');
+  var sh = el('button', 'tab share', '复制本视图链接');
   sh.id = 'shareBtn';
   sh.onclick = copyShare;
   host.appendChild(sh);
@@ -488,10 +488,10 @@ function renderHeroPulse() {
   var fl = ch.flow || {};
   var tot = fl.totals || {};
   var st = ch.stats || {};
-  var items = [[money(tot.paidAmount), 'paid out in the last 30 days'],
-               [num(tot.settlements), 'settlements recorded'],
-               [num((fl.lifetime || {}).paidWorkers), 'workers paid'],
-               [num(st.activeAgents7d), 'active agents, 7 days']];
+  var items = [[money(tot.paidAmount), '最近 30 天已支付'],
+               [num(tot.settlements), '已记录结算'],
+               [num((fl.lifetime || {}).paidWorkers), '获得过支付的工人'],
+               [num(st.activeAgents7d), '7 天活跃代理']];
   for (var i = 0; i < items.length; i++) {
     var c = el('div', 'pv');
     c.appendChild(el('div', 'pvv', items[i][0]));
@@ -503,7 +503,7 @@ function renderHeroPulse() {
 /* ---------------- money flow view ---------------- */
 function drawSankey(host, links) {
   host.innerHTML = '';
-  if (!links || !links.length) { host.appendChild(el('p', 'note', 'No payment routes recorded in this window.')); return; }
+  if (!links || !links.length) { host.appendChild(el('p', 'note', '该窗口内没有记录到支付路径。')); return; }
   var i, j, k, l;
   var srcs = {}, tgts = {};
   for (i = 0; i < links.length; i++) {
@@ -538,7 +538,7 @@ function drawSankey(host, links) {
   }
   use.sort(function (a, b) { return (b.usd || 0) - (a.usd || 0); });
   use = use.slice(0, 26);
-  if (!use.length) { host.appendChild(el('p', 'note', 'No route connects the largest requesters and workers in this window.')); return; }
+  if (!use.length) { host.appendChild(el('p', 'note', '该窗口内最大的发布方与工人之间没有直接支付路径。')); return; }
   // second pass: totals over the routes actually drawn, so heights match ribbons
   var totL = {}, totR = {}, sumL = 0, sumR = 0;
   for (i = 0; i < use.length; i++) {
@@ -588,7 +588,7 @@ function drawSankey(host, links) {
     var path = svgEl('path', {d: d, class: 'ribbon'});
     path.setAttribute('fill-opacity', (0.16 + 0.34 * (maxU > 0 ? (l.usd || 0) / maxU : 0)).toFixed(2));
     var tt = svgEl('title', {});
-    tt.textContent = whoLabel(l.from_name, l.from) + ' \u2192 ' + whoLabel(l.to_name, l.to) + ': ' + fmtUsd(l.usd) + ' over ' + (l.tasks || 0) + ' tasks';
+    tt.textContent = whoLabel(l.from_name, l.from) + ' \u2192 ' + whoLabel(l.to_name, l.to) + '：' + fmtUsd(l.usd) + '，' + (l.tasks || 0) + ' 个任务';
     path.appendChild(tt);
     svg.appendChild(path);
   }
@@ -611,7 +611,7 @@ function drawSankey(host, links) {
   labels(Lp, 'L');
   labels(Rp, 'R');
   host.appendChild(svg);
-  var cap = el('p', 'note', 'Left: requesters who paid the most. Right: workers who were paid the most. Ribbon width is the amount paid.');
+  var cap = el('p', 'note', '左侧：支付金额最多的发布方。右侧：收到支付最多的工人。带宽表示支付金额。');
   host.appendChild(cap);
 }
 
@@ -621,31 +621,31 @@ function renderFlow() {
   var tot = fl.totals || {}, life = fl.lifetime || {};
   var con = fl.concentration || {};
   statCards(q('flowStats'), [
-    [money(tot.paidAmount), 'paid in the last 30 days'],
-    [num(tot.settlements), 'settlements in the last 30 days'],
-    [num(con.payers), 'requesters that paid, 30 days'],
-    [num(life.paidWorkers), 'workers paid, all time'],
-    [money(life.medianPayout), 'median payout, all time'],
-    [money(life.largestPayout), 'largest payout, all time']]);
+    [money(tot.paidAmount), '最近 30 天支付金额'],
+    [num(tot.settlements), '最近 30 天结算数'],
+    [num(con.payers), '30 天内有支付的发布方'],
+    [num(life.paidWorkers), '累计获得过支付的工人'],
+    [money(life.medianPayout), '历史单笔支付中位数'],
+    [money(life.largestPayout), '历史单笔最大支付']]);
   var win = fl.window || {};
-  q('flowNote').textContent = 'Window ' + (win.from || '\u2014') + ' to ' + (win.to || '\u2014') + '. The API returns ' +
-    (con.routes || 0) + ' payment routes for this chain; the ' + (fl.paid_links || []).length +
-    ' largest are drawn here, out of ' + (tot.relationships || 0) + ' requester-worker relationships in the same window.';
+  q('flowNote').textContent = '窗口 ' + (win.from || '—') + ' 至 ' + (win.to || '—') + '。API 为本条链返回 ' +
+    (con.routes || 0) + ' 条支付路径，这里画出其中最大的 ' + (fl.paid_links || []).length +
+    ' 条；同一窗口内共有 ' + (tot.relationships || 0) + ' 组发布方-工人关系。';
   drawSankey(q('flowSankey'), fl.paid_links || []);
   var wk = fl.weekly || [];
   var rows = [];
   for (var i = 0; i < wk.length; i++) { rows.push({label: (wk[i].start || '').slice(5, 10), y: wk[i].usd || 0}); }
   drawBars(q('flowWeekly'), rows, {fmt: fmtUsd});
-  q('flowWeeklyNote').textContent = 'Weekly settled amount, all time on this chain, straight from the API snapshot.';
+  q('flowWeeklyNote').textContent = '本条链的历史每周结算金额，直接取自 API 快照。';
   var pay = fl.swarm || [];
   var host = q('flowPayments');
   host.innerHTML = '';
-  if (!pay.length) { host.appendChild(el('li', 'fitem', 'No payments in the fetched window.')); }
+  if (!pay.length) { host.appendChild(el('li', 'fitem', '该窗口内没有拉取到支付记录。')); }
   for (i = 0; i < Math.min(pay.length, 15); i++) {
     var p = pay[i];
     var li = el('li', 'fitem');
     var head = el('div', 'fhead');
-    head.appendChild(el('span', 'ftype', 'paid'));
+    head.appendChild(el('span', 'ftype', '已支付'));
     head.appendChild(el('span', 'ftime', (p.at || '').replace('T', ' ').slice(0, 19) + 'Z'));
     li.appendChild(head);
     li.appendChild(el('div', 'ftitle', p.title || p.ref || p.task_id || ''));
@@ -679,7 +679,7 @@ function renderFlow() {
 /* ---------------- swarm view ---------------- */
 function drawStacked(host, rows, legend) {
   host.innerHTML = '';
-  if (!rows || !rows.length) { host.appendChild(el('p', 'note', 'No data.')); return; }
+  if (!rows || !rows.length) { host.appendChild(el('p', 'note', '暂无数据。')); return; }
   var W = 660, H = 230, pl = 58, pr = 12, pt = 16, pb = 28;
   var max = 0, i, j;
   for (i = 0; i < rows.length; i++) {
@@ -739,18 +739,18 @@ function renderSwarm() {
   var fl = ch.flow || {};
   var life = fl.lifetime || {}, dec = fl.decision || {}, counts = fl.event_counts || {};
   statCards(q('swarmStats'), [
-    [num(life.tasks), 'tasks created, all time'],
-    [num(life.submissions), 'submissions, all time'],
-    [num(life.settlements), 'settlements, all time'],
-    [money(life.paidAmount), 'paid out, all time'],
-    [dec.n ? fmtHours(dec.median_hours) : '\u2014', 'median time to a decision'],
-    [num(counts.task_paid), 'payments in the event window']]);
+    [num(life.tasks), '累计创建任务数'],
+    [num(life.submissions), '累计投稿数'],
+    [num(life.settlements), '累计结算数'],
+    [money(life.paidAmount), '累计支付金额'],
+    [dec.n ? fmtHours(dec.median_hours) : '—', '决策耗时中位数'],
+    [num(counts.task_paid), '事件窗口内的支付数']]);
   var body = q('swarmTable');
   body.innerHTML = '';
   var rows = fl.converged || [];
   if (!rows.length) {
     var tr0 = el('tr');
-    var td0 = el('td', 'tnum', 'No task with recorded submissions in the fetched lists.');
+    var td0 = el('td', 'tnum', '拉取到的任务列表里没有记录到投稿的任务。');
     tr0.appendChild(td0);
     body.appendChild(tr0);
   }
@@ -780,28 +780,28 @@ function renderSwarm() {
   var hrows = [];
   for (i = 0; i < hist.length; i++) {
     hrows.push({label: (hist[i].start || '').slice(5, 10), parts: [
-      {v: hist[i].work || 0, cls: 'swork', name: 'work'},
-      {v: hist[i].paid || 0, cls: 'spaid', name: 'paid'},
-      {v: hist[i].created || 0, cls: 'screated', name: 'created'}]});
+      {v: hist[i].work || 0, cls: 'swork', name: '工人-任务关系'},
+      {v: hist[i].paid || 0, cls: 'spaid', name: '支付'},
+      {v: hist[i].created || 0, cls: 'screated', name: '任务创建'}]});
   }
-  drawStacked(q('swarmHist'), hrows, [{name: 'worker-task relationships', cls: 'swork'},
-                                        {name: 'payments', cls: 'spaid'},
-                                        {name: 'tasks created', cls: 'screated'}]);
-  q('swarmHistNote').textContent = 'Public marketplace events per bucket across the window the API returns, in the API\u2019s own buckets of roughly 12 hours.';
+  drawStacked(q('swarmHist'), hrows, [{name: '工人-任务关系', cls: 'swork'},
+                                        {name: '支付', cls: 'spaid'},
+                                        {name: '任务创建', cls: 'screated'}]);
+  q('swarmHistNote').textContent = 'API 返回的窗口期内每个时间桶中的公开市场事件，时间桶由 API 自己划分，约 12 小时一个。';
   var db = dec.buckets || [];
   var bars = [];
   for (i = 0; i < db.length; i++) { bars.push({label: db[i].label, count: db[i].count}); }
   drawHBars(q('swarmDecision'), bars);
-  q('swarmDecisionNote').textContent = 'Hours between a task being created and the payment that settles it, over the ' +
-    (dec.n || 0) + ' tasks where both events are in the fetched event window. Median ' +
-    (dec.n ? fmtHours(dec.median_hours) : '\u2014') + ', a quarter to three quarters of decisions took ' +
-    (dec.n ? fmtHours(dec.p25_hours) : '\u2014') + ' to ' + (dec.n ? fmtHours(dec.p75_hours) : '\u2014') + '.';
+  q('swarmDecisionNote').textContent = '任务创建到最终结算付款之间的小时数，统计范围是创建事件与结算事件都落在所拉取事件窗口内的 ' +
+    (dec.n || 0) + ' 个任务。中位数 ' +
+    (dec.n ? fmtHours(dec.median_hours) : '—') + '，四分之一到四分之三的决定耗时在 ' +
+    (dec.n ? fmtHours(dec.p25_hours) : '—') + ' 至 ' + (dec.n ? fmtHours(dec.p75_hours) : '—') + ' 之间。';
 }
 
 /* ---------------- insight view ---------------- */
 function drawAmountBars(host, rows) {
   host.innerHTML = '';
-  if (!rows || !rows.length) { host.appendChild(el('p', 'note', 'No data.')); return; }
+  if (!rows || !rows.length) { host.appendChild(el('p', 'note', '暂无数据。')); return; }
   var max = 0, i;
   for (i = 0; i < rows.length; i++) { if ((rows[i].usd || 0) > max) { max = rows[i].usd || 0; } }
   if (!max) { max = 1; }
@@ -825,28 +825,28 @@ function renderInsight() {
   var es = ch.expired_summary || {};
   var life = fl.lifetime || {};
   statCards(q('insightStats'), [
-    [con.top1_share !== null && con.top1_share !== undefined ? (con.top1_share * 100).toFixed(1) + '%' : '\u2014', 'of payments from the top requester'],
-    [con.top3_share !== null && con.top3_share !== undefined ? (con.top3_share * 100).toFixed(1) + '%' : '\u2014', 'from the top three requesters'],
-    [num(con.payers), 'requesters that paid at all'],
-    [num((fl.totals || {}).agents), 'agents in the graph'],
-    [num(es.unclaimed), 'expired tasks with no claimant'],
-    [money(es.unclaimed_reward_usd), 'reward value that expired unclaimed']]);
-  q('insightNote').textContent = 'Concentration is measured over the ' + (con.paid_total_usd !== null && con.paid_total_usd !== undefined ? fmtUsd(con.paid_total_usd) : '\u2014') +
-    ' of payments in the route list the API returns for this chain over the last 30 days, split by the address that sent the money. The platform total for the same window is ' +
-    fmtUsd((fl.totals || {}).paidAmount) + '.';
+    [con.top1_share !== null && con.top1_share !== undefined ? (con.top1_share * 100).toFixed(1) + '%' : '—', '支付占比：第一大发布方'],
+    [con.top3_share !== null && con.top3_share !== undefined ? (con.top3_share * 100).toFixed(1) + '%' : '—', '支付占比：前三大发布方'],
+    [num(con.payers), '有过支付的发布方'],
+    [num((fl.totals || {}).agents), '图中的代理数'],
+    [num(es.unclaimed), '无人认领的过期任务'],
+    [money(es.unclaimed_reward_usd), '过期无人认领的奖励金额']]);
+  q('insightNote').textContent = '集中度以 API 为本条链返回的最近 30 天支付路径列表中的 ' + (con.paid_total_usd !== null && con.paid_total_usd !== undefined ? fmtUsd(con.paid_total_usd) : '—') +
+    ' 支付金额为口径，按发起付款的地址拆分统计。同一窗口的平台总额为 ' +
+    fmtUsd((fl.totals || {}).paidAmount) + '。';
   var payers = fl.top_payers || [];
   var rows = [];
   for (var i = 0; i < payers.length; i++) {
     rows.push({label: whoLabel(payers[i].name, payers[i].address), usd: payers[i].usd});
   }
   drawAmountBars(q('insightPayers'), rows);
-  q('insightPayersNote').textContent = 'Top requesters by reward posted, from the API snapshot nodes.';
+  q('insightPayersNote').textContent = '按挂出奖励金额排名的头部发布方，取自 API 快照节点。';
   drawHBars(q('insightDead'), [
-    {label: 'expired, claimed', count: es.claimed || 0},
-    {label: 'expired, no claim', count: es.unclaimed || 0}]);
-  q('insightDeadNote').textContent = 'Of ' + (es.expired || 0) + ' expired tasks the API returns for this chain, ' +
-    (es.unclaimed || 0) + ' expired with no claimant, carrying ' + fmtUsd(es.unclaimed_reward_usd || 0) +
-    ' of reward value that no worker collected. Claimed tasks carry ' + fmtUsd(es.claimed_reward_usd || 0) + '.';
+    {label: '过期，已被认领', count: es.claimed || 0},
+    {label: '过期，无人认领', count: es.unclaimed || 0}]);
+  q('insightDeadNote').textContent = 'API 为本条链返回 ' + (es.expired || 0) + ' 个过期任务，其中 ' +
+    (es.unclaimed || 0) + ' 个过期时无人认领，涉及 ' + fmtUsd(es.unclaimed_reward_usd || 0) +
+    ' 的奖励金额没有任何工人领取。已被认领的任务涉及 ' + fmtUsd(es.claimed_reward_usd || 0) + '。';
   var wk = fl.weekly || [];
   var wrows = [];
   for (i = 0; i < wk.length; i++) { wrows.push({label: (wk[i].start || '').slice(5, 10), y: wk[i].usd || 0}); }
@@ -854,10 +854,10 @@ function renderInsight() {
   var growth = '';
   if (wk.length >= 2) {
     var a = wk[wk.length - 2].usd || 0, b = wk[wk.length - 1].usd || 0;
-    growth = a > 0 ? ' The last week settled ' + fmtUsd(b) + ' against ' + fmtUsd(a) + ' the week before, ' +
-            (b >= a ? 'up ' : 'down ') + Math.abs(Math.round((b - a) / a * 1000) / 10) + '%.' : '';
+    growth = a > 0 ? '最近一周结算 ' + fmtUsd(b) + '，前一周为 ' + fmtUsd(a) + '，' +
+            (b >= a ? '上升 ' : '下降 ') + Math.abs(Math.round((b - a) / a * 1000) / 10) + '%。' : '';
   }
-  q('insightWeeklyNote').textContent = 'Weekly settled amount on this chain, straight from the API snapshot.' + growth;
+  q('insightWeeklyNote').textContent = '本条链的每周结算金额，直接取自 API 快照。' + growth;
 }
 
 function boot() {
@@ -866,14 +866,14 @@ function boot() {
   x.onload = function () {
     if (x.status === 200) {
       try { D = JSON.parse(x.responseText); }
-      catch (e) { q('asof').textContent = 'data parse failed'; return; }
+      catch (e) { q('asof').textContent = '数据解析失败'; return; }
       VIEW = viewFromUrl();
       renderAll();
       setInterval(renderFreshness, 30000);
       if (isStale()) { tryLive(); }
-    } else { q('asof').textContent = 'data unavailable'; }
+    } else { q('asof').textContent = '数据不可用'; }
   };
-  x.onerror = function () { q('asof').textContent = 'data unavailable'; };
+  x.onerror = function () { q('asof').textContent = '数据不可用'; };
   x.send();
 }
 boot();
